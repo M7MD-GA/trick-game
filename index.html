@@ -2858,7 +2858,7 @@ const isPhone=()=>Math.min(screen.width,screen.height)<600&&navigator.maxTouchPo
 const sideways=()=>{const t=screen.orientation?.type;return t?t.startsWith('landscape'):Math.abs(window.orientation||0)===90};
 function upright(){
   if(!isPhone())return;
-  let r=document.getElementById('rot');const bad=sideways();
+  let r=document.getElementById('rot');const bad=sideways()&&innerWidth>innerHeight;
   if(bad&&!r){r=document.createElement('div');r.id='rot';r.setAttribute('role','alert');r.innerHTML='<i></i><b>لف الجوال بالطول</b><small>اللعبة تشتغل والجوال واقف</small>';document.body.appendChild(r)}
   if(r&&!bad)r.remove();
 }
