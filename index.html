@@ -2293,7 +2293,10 @@ const playable=k=>allowed(k).length>0;
 const soonMsg=()=>warn('هذي اللعبة بترجع قريباً إن شاء الله');
 // أقل عدد فئات للبداية
 const MINC={speed:4};
-const few=()=>{const m=MINC[cfg.kind]||1;return use0().length<m?(m===1?'اختر فئة':`اختر ${'٠١٢٣٤٥٦٧٨٩'[m]} فئات على الأقل`):''};
+const few=()=>{const m=MINC[cfg.kind]||1;return use0().length<m?(m===1?'اختر فئة':`اختر ${'٠١٢٣٤٥٦٧٨٩'[m]} فئات على الأقل`):short()};
+// الجولات أكثر من أسئلة الفئات المختارة: لازم فئة زيادة
+const qCount=()=>use0().reduce((t,k)=>t+((cfg.kind==='secret'?SECRETS:CATS)[k]||'').split('\n').filter(l=>l.includes('|')&&fits(l,cfg.kind)).length,0);
+const short=()=>{const n=qCount();return cfg.end!=='points'&&n<cfg.rounds?`اختر فئة زيادة: ${n} ${cfg.kind==='secret'?'كلمة':'سؤال'} لـ ${cfg.rounds} جولة`:''};
 const use0=()=>[...new Set(cfg.cats.flatMap(k=>k===REL?SUB:[k]))].filter(c=>allowed(cfg.kind).includes(c));
 function setKind(k){if(!playable(k))return soonMsg();const a=allowed(k),cur=cfg.cats.flatMap(c=>c===REL?SUB:[c]).filter(c=>a.includes(c));cfg.cats=cfg.last===k&&cur.length?cur:a;cfg.kind=cfg.last=k;cfg.picked=true;cfg.chg=0}
 
@@ -2466,12 +2469,13 @@ function host(phones,saved){
   const catOf=q=>Object.keys(CATS).find(k=>CATS[k].split('\n').some(l=>l.split('|')[0].trim()===q));
   const turnHTML=()=>`<div class="turn">${av(P[chooser].av,150)}<h2>${esc(chooser)}</h2><div class="tab">دور ${esc(chooser)}</div><div class="cbox">${offers.map((c,k)=>`<button type="button" data-k="${k}">${c}</button>`).join('')}</div></div>`;
   const turnMsg=n=>({t:'turn',run:1,left,total,h:turnHTML(),mine:n===chooser});
+  const played=()=>new Set(qs.slice(0,i).map(q=>q[0])),left0=k=>{const p=played();return CATS[k].split('\n').filter(l=>l.includes('|')&&fits(l,cfg.kind)&&!p.has(l.split('|')[0].trim()))};
   function turn(){
     const cats=use().filter(k=>CATS[k]);
     if(!turns())return write();
     phase='pick';let who=on().length?on():names();
     if(cfg.teams){const g=[0,1].map(t=>who.filter(n=>P[n].team===t)),w=[];for(let k=0;k<Math.max(g[0].length,g[1].length);k++)g.forEach(l=>l.length&&w.push(l[k%l.length]));who=w}
-    chooser=who[i%who.length];offers=mix(cats).slice(0,5);
+    chooser=who[i%who.length];const open=cats.filter(k=>left0(k).length);offers=mix(open.length?open:cats).slice(0,5);
     clock(20,()=>choose(Math.floor(Math.random()*offers.length)));
     status();keep();hideBoard();
     if(org()){app.innerHTML=turnHTML();app.querySelectorAll('.cbox button').forEach(b=>b.disabled=true);setTimeout(()=>fit(true));pauseButton(()=>setPause(true,mine))}
@@ -2481,7 +2485,7 @@ function host(phones,saved){
   }
   function choose(k){
     const cat=offers[k];if(phase!=='pick'||!cat)return;clearInterval(timer);
-    const all=CATS[cat].split('\n').filter(l=>l.includes('|')&&fits(l,cfg.kind));
+    const rest=left0(cat),all=rest.length?rest:CATS[cat].split('\n').filter(l=>l.includes('|')&&fits(l,cfg.kind));
     let pool=all.filter(l=>!isUsed(l));if(!pool.length){all.forEach(l=>setUsed(l,false));pool=all}
     const l=mix(pool)[0];setUsed(l);qs[i]=l.split('|').map(x=>x.trim());write();
   }
