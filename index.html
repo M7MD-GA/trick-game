@@ -2296,7 +2296,7 @@ const MINC={speed:4};
 const few=()=>{const m=MINC[cfg.kind]||1;return use0().length<m?(m===1?'اختر فئة':`اختر ${'٠١٢٣٤٥٦٧٨٩'[m]} فئات على الأقل`):short()};
 // الجولات أكثر من أسئلة الفئات المختارة: لازم فئة زيادة
 const qCount=()=>use0().reduce((t,k)=>t+((cfg.kind==='secret'?SECRETS:CATS)[k]||'').split('\n').filter(l=>l.includes('|')&&fits(l,cfg.kind)).length,0);
-const short=()=>{const n=qCount();return cfg.end!=='points'&&n<cfg.rounds?`اختر فئة زيادة: ${n} ${cfg.kind==='secret'?'كلمة':'سؤال'} لـ ${cfg.rounds} جولة`:''};
+const short=()=>{const n=qCount();return cfg.end!=='points'&&n<cfg.rounds?'اختر فئة زيادة على الأقل':''};
 const use0=()=>[...new Set(cfg.cats.flatMap(k=>k===REL?SUB:[k]))].filter(c=>allowed(cfg.kind).includes(c));
 function setKind(k){if(!playable(k))return soonMsg();const a=allowed(k),cur=cfg.cats.flatMap(c=>c===REL?SUB:[c]).filter(c=>a.includes(c));cfg.cats=cfg.last===k&&cur.length?cur:a;cfg.kind=cfg.last=k;cfg.picked=true;cfg.chg=0}
 
