@@ -561,6 +561,12 @@ body::after{inset:0 0 -400px;background:radial-gradient(circle at 30px 40px,rgba
 #rot i{width:44px;height:76px;border:4px solid #ffe29a;border-radius:10px;animation:rot 1.8s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#rot i{animation:none}}
+/* الفئة المختارة: البوستر ما يتغير، بس تطلع عليه علامة صح */
+#app .tile.opt{border:0}
+#app .tile.opt>span,#app .tile.opt input:checked+span{opacity:1;border:3px solid #f8ecc9;border-radius:14px;box-shadow:0 3px 0 #7a5418,0 5px 10px #0005}
+#app .tile.opt>span::after,#app .tile.opt input:checked+span::after{content:"";display:block;box-sizing:border-box;position:absolute;right:7px;bottom:9px;width:30px;height:30px;padding:0;border-radius:50%;border:2.5px solid #ffe29a;background:#1f8253 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4.2 4.2L18 8.5'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 2px 6px #000a;transform:scale(0);transition:transform .16s ease-out}
+#app .tile.opt input:checked+span::after{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){#app .tile.opt>span::after{transition:none!important}}
 #pop.sheet{z-index:60}
 #pop.sheet div div{border:0;box-shadow:none;max-width:none;width:auto;padding:0;background:none;border-radius:0;font-size:inherit}
 #pop.sheet>div{max-height:85vh;overflow:auto;width:min(92vw,420px)}
