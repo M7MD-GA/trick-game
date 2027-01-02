@@ -2080,7 +2080,6 @@ function view(m,tx,home){
       document.getElementById('openTv').onclick=()=>tx({t:'boss',ctl,play})};
     draw();return}
   if(m.t==='ctl'){
-    tool.th=v=>tx({t:'th',v});
     if(editing)return;
     const open={};app.querySelectorAll('.ctl details').forEach(d=>open[d.dataset.k]=d.open);const y=scrollY;
     document.getElementById('cnt').textContent='';document.getElementById('others').innerHTML='';
@@ -2446,6 +2445,7 @@ function host(phones,saved){
       if(!phones&&m.pid&&!cfg.boss&&!cfg.ctl)cfg.boss=m.pid;
       const isBoss=!phones&&!!m.pid&&m.pid===cfg.boss;
       if(isBoss&&cfg.lost){cfg.lost=false;cfg.ctl='phone';cfg.tv='view';cfg.step=2;if(scoring)showBoard(boardH,null)}
+      if(isBoss&&typeof m.th==='string'&&m.th)setTheme(m.th);
       if(isBoss){bossC=c;if(cfg.play===false){if(phase==='lobby')lobby();else if(scoring)bossStep();else draw();return}}
       if(!P[n]&&names().length>=(phase==='lobby'?cfg.need:Math.max(cfg.need,8))){const gone=phase==='lobby'&&names().find(k=>k!==mine&&!P[k].c.open);if(!gone)return c.send({t:'msg',v:'الغرفة مكتملة'});delete P[gone]}
       if(P[n]&&P[n].c.open&&P[n].c!==c&&P[n].pid!==m.pid)return c.send({t:'msg',v:'الاسم مستخدم، حدّث الصفحة واختر غيره'});
@@ -2800,7 +2800,7 @@ function player(code){
     peer.on('error',fail);
     peer.on('open',()=>{
       const c=peer.connect('khid3a-'+room,{reliable:true});
-      c.on('open',()=>{up=true;clearTimeout(wait);c.send({t:'join',name,av:me,pid,away:store('away')});store('away',null)});
+      c.on('open',()=>{up=true;clearTimeout(wait);c.send({t:'join',name,av:me,pid,th:theme(),away:store('away')});tool.th=v=>{if(c.open)c.send({t:'th',v})};store('away',null)});
       tool.away=id=>{if(c.open)c.send({t:'away',id});store('away',id)};
       c.on('close',()=>{app.innerHTML='<p>نرجع نتصل...</p>';setTimeout(()=>location.reload(),4000)});
       leaveRoom=()=>c.send({t:'leave'});
